@@ -1,21 +1,25 @@
-local core = require("core")
+local core = require("alpha_ascii.core")
 local M = {}
 
 function M.setup(opts)
-    core.options = vim.tbl_deep_extend("force", core.options, opts or {})
+    core.options = vim.tbl_deep_extend("force", vim.deepcopy(core.defaults), opts or {})
     core.init_list()
     core._index = 1
 
     local header = core.get_header()
 
     if header then
-        require("alpha.themes.dashboard").config.layout[2] = header
-    else
+        core.apply_dashboard_header(header)
+    elseif #core._ascii_list == 0 then
         print("[alpha_ascii] No ascii headers found.")
+    else
+        print("[alpha_ascii] Header not found: " .. tostring(core.options.header))
     end
 
+    core.setup_autocmds()
+
     vim.api.nvim_create_user_command("AlphaAsciiRandom", function()
-        local idx = core.get_random_index()
+        local idx = core.get_random_index(core._index)
         if idx then
             core.set_header_by_index(idx)
         end
